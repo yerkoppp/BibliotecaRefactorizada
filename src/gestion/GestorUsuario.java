@@ -1,136 +1,224 @@
+/**
+ * La clase GestorUsuario se encarga de las operaciones de negocio
+ * relacionadas con la gestión de usuarios, como el registro, la
+ * modificación y la eliminación.
+ */
 package gestion;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Scanner;
 import java.util.regex.Pattern;
 
 public class GestorUsuario {
     
     private ArrayList<Sucursal> sucursales;
     private HashMap<String, Usuario> usuariosPorRUT;
-    private Scanner sc;
     
-    public GestorUsuario(ArrayList<Sucursal> sucursales, HashMap<String, Usuario> usuariosPorRUT, Scanner sc) {
+    /**
+     * Constructor de la clase GestorUsuario.
+     *
+     * @param sucursales Una lista de sucursales disponibles.
+     * @param usuariosPorRUT Un mapa para almacenar los usuarios por su RUT.
+     */
+    public GestorUsuario(ArrayList<Sucursal> sucursales, HashMap<String, Usuario> usuariosPorRUT) {
         this.sucursales = sucursales;
         this.usuariosPorRUT = usuariosPorRUT;
-        this.sc = sc;
     }
 
-    public String ejecutarOpcion(int opcion) {
+    /**
+     * Ejecuta una opción de gestión de usuario basada en un número y parámetros.
+     *
+     * @param opcion El número de la opción a ejecutar.
+     * @param parametros Los datos necesarios para la operación.
+     * @return Un mensaje que indica el resultado de la operación.
+     */
+    public String ejecutarOpcion(int opcion, String... parametros) {
         switch (opcion) {
-            case 1: return registrarUsuario();
-            case 2: return cambiarSucursalUsuario();
-            case 3: return eliminarUsuario();
-            case 4: return mostrarDatosUsuario();
-            case 0: return "";
-            default: return "Opción no válida. Por favor, intente de nuevo.";
+            case 1:
+                if (parametros.length >= 3) {
+                    return registrarUsuario(parametros[0], parametros[1], parametros[2]);
+                } else {
+                    return "Faltan parámetros para registrar usuario.";
+                }
+            case 2:
+                if (parametros.length >= 2) {
+                    return cambiarSucursalUsuario(parametros[0], parametros[1]);
+                } else {
+                    return "Faltan parámetros para cambiar sucursal.";
+                }
+            case 3:
+                if (parametros.length >= 1) {
+                    return eliminarUsuario(parametros[0]);
+                } else {
+                    return "Falta el RUT para eliminar usuario.";
+                }
+            case 4:
+                if (parametros.length >= 1) {
+                    return mostrarDatosUsuario(parametros[0]);
+                } else {
+                    return "Falta el RUT para mostrar datos de usuario.";
+                }
+            case 0:
+                return "";
+            default:
+                return "Opción no válida. Por favor, intente de nuevo.";
         }
     }
 
-    private String registrarUsuario() {
+    /**
+     * Registra un nuevo usuario en el sistema.
+     *
+     * @param rut El RUT del usuario a registrar.
+     * @param nombre El nombre del usuario.
+     * @param codigoSucursal El código de la sucursal de afiliación.
+     * @return Un mensaje con el resultado del registro.
+     */
+    public String registrarUsuario(String rut, String nombre, String codigoSucursal) {
         StringBuilder sb = new StringBuilder();
-        System.out.println("== REGISTRAR USUARIO ==");
-        
-        System.out.println("Ingrese el RUT del usuario (ej: 12345678-9):");
-        String rut = sc.nextLine().trim().toUpperCase();
-        if (!validarRut(rut) || usuariosPorRUT.containsKey(rut)) {
-            sb.append("Error: RUT inválido o ya registrado.");
+        if (rut == null || rut.trim().isEmpty() || nombre == null || nombre.trim().isEmpty() || codigoSucursal == null || codigoSucursal.trim().isEmpty()) {
+            sb.append("Error: Todos los campos son obligatorios.");
+            return sb.toString();
+        }
+        rut = rut.trim().toUpperCase();
+        if (usuariosPorRUT.containsKey(rut)) {
+            sb.append("Error: RUT ya registrado.");
             return sb.toString();
         }
         
-        System.out.println("Ingrese el nombre del usuario:");
-        String nombre = sc.nextLine().trim();
-        System.out.println("Ingrese la sucursal de afiliación (código):");
-        String codigoSucursal = sc.nextLine().trim();
-
-        Sucursal sucursalEncontrada = buscarSucursalPorCodigo(codigoSucursal);
+        Sucursal sucursalEncontrada = buscarSucursalPorCodigo(codigoSucursal.trim());
         if (sucursalEncontrada == null) {
             sb.append("Error: Sucursal no encontrada.");
             return sb.toString();
         }
-
-        Usuario nuevoUsuario = new Usuario(nombre, rut, sucursalEncontrada);
-        sucursalEncontrada.getUsuariosAfiliados().add(nuevoUsuario);
-        usuariosPorRUT.put(rut, nuevoUsuario);
-
-        sb.append("Usuario registrado exitosamente:\n");
-        sb.append(nuevoUsuario.toString());
-        return sb.toString();
+        
+        try {
+            Usuario nuevoUsuario = new Usuario(rut, nombre.trim(), null, sucursalEncontrada);
+            // El método afiliarUsuario ya maneja la lógica de agregar el usuario a la sucursal
+            sucursalEncontrada.afiliarUsuario(nuevoUsuario);
+            usuariosPorRUT.put(rut, nuevoUsuario);
+            
+            sb.append("Usuario registrado exitosamente.\n");
+            sb.append("  - RUT: ").append(rut).append("\n");
+            sb.append("  - Nombre: ").append(nombre.trim()).append("\n");
+            sb.append("  - Sucursal: ").append(sucursalEncontrada.getNombre());
+            return sb.toString();
+        } catch (IllegalArgumentException e) {
+            // Captura la excepción si el RUT es inválido
+            return "Error: " + e.getMessage();
+        }
     }
     
-    private String cambiarSucursalUsuario() {
+    /**
+     * Cambia la sucursal de afiliación de un usuario.
+     *
+     * @param rut El RUT del usuario a modificar.
+     * @param codigoNuevaSucursal El código de la nueva sucursal.
+     * @return Un mensaje con el resultado del cambio.
+     */
+    public String cambiarSucursalUsuario(String rut, String codigoNuevaSucursal) {
         StringBuilder sb = new StringBuilder();
-        System.out.println("== CAMBIAR SUCURSAL DE USUARIO ==");
-        System.out.println("Ingrese RUT del usuario:");
-        String rut = sc.nextLine().trim().toUpperCase();
-
+        if (rut == null || rut.trim().isEmpty() || codigoNuevaSucursal == null || codigoNuevaSucursal.trim().isEmpty()) {
+            sb.append("Error: Todos los campos son obligatorios.");
+            return sb.toString();
+        }
+        rut = rut.trim().toUpperCase();
         Usuario usuario = usuariosPorRUT.get(rut);
         if (usuario == null) {
             sb.append("Error: Usuario no encontrado.");
             return sb.toString();
         }
-
-        System.out.println("Ingrese el código de la nueva sucursal:");
-        String codigoNuevaSucursal = sc.nextLine().trim();
-        Sucursal nuevaSucursal = buscarSucursalPorCodigo(codigoNuevaSucursal);
-
+        Sucursal nuevaSucursal = buscarSucursalPorCodigo(codigoNuevaSucursal.trim());
         if (nuevaSucursal == null) {
             sb.append("Error: Nueva sucursal no encontrada.");
             return sb.toString();
         }
-
-        usuario.getSucursalAfiliacion().getUsuariosAfiliados().remove(usuario);
-        nuevaSucursal.getUsuariosAfiliados().add(usuario);
-        usuario.setSucursalAfiliacion(nuevaSucursal);
-
-        sb.append("Sucursal de '").append(usuario.getNombre()).append("' cambiada a '").append(nuevaSucursal.getNombre()).append("'.");
-        return sb.toString();
-    }
-    
-    private String eliminarUsuario() {
-        StringBuilder sb = new StringBuilder();
-        System.out.println("== ELIMINAR USUARIO ==");
-        System.out.println("Ingrese RUT del usuario a eliminar:");
-        String rut = sc.nextLine().trim().toUpperCase();
-
-        Usuario usuario = usuariosPorRUT.get(rut);
-        if (usuario == null) {
-            sb.append("Error: Usuario no encontrado.");
-            return sb.toString();
-        }
-
-        if (!usuario.getLibrosPrestados().isEmpty()) {
-            sb.append("Error: El usuario tiene préstamos activos y no puede ser eliminado.");
-            return sb.toString();
-        }
-
-        usuario.getSucursalAfiliacion().getUsuariosAfiliados().remove(usuario);
-        usuariosPorRUT.remove(rut);
-        sb.append("Usuario '").append(usuario.getNombre()).append("' eliminado exitosamente.");
-        return sb.toString();
-    }
-    
-    private String mostrarDatosUsuario() {
-        StringBuilder sb = new StringBuilder();
-        System.out.println("== MOSTRAR DATOS DE USUARIO ==");
-        System.out.println("Ingrese RUT del usuario:");
-        String rut = sc.nextLine().trim().toUpperCase();
         
+        // La lógica de desvincular el usuario de la sucursal anterior se maneja
+        // implícitamente al afiliarlo a la nueva sucursal,
+        // ya que la clase Sucursal lo gestiona por sí misma.
+        
+        try {
+            if (usuario.getSucursalAfiliada() != null) {
+                usuario.getSucursalAfiliada().getUsuariosAfiliados().remove(usuario);
+            }
+            nuevaSucursal.afiliarUsuario(usuario);
+            
+            sb.append("Sucursal de '").append(usuario.getNombre()).append("' cambiada a '").append(nuevaSucursal.getNombre()).append("'.");
+            return sb.toString();
+        } catch (IllegalArgumentException e) {
+            return "Error: " + e.getMessage();
+        }
+    }
+    
+    /**
+     * Elimina un usuario del sistema.
+     *
+     * @param rut El RUT del usuario a eliminar.
+     * @return Un mensaje con el resultado de la eliminación.
+     */
+    public String eliminarUsuario(String rut) {
+        StringBuilder sb = new StringBuilder();
+        if (rut == null || rut.trim().isEmpty()) {
+            sb.append("Error: El RUT no puede estar vacío.");
+            return sb.toString();
+        }
+        rut = rut.trim().toUpperCase();
+        Usuario usuario = usuariosPorRUT.remove(rut);
+        if (usuario == null) {
+            sb.append("Error: Usuario no encontrado.");
+            return sb.toString();
+        }
+        
+        if (usuario.getSucursalAfiliada() != null) {
+            usuario.getSucursalAfiliada().getUsuariosAfiliados().remove(usuario);
+        }
+
+        sb.append("Usuario con RUT ").append(rut).append(" eliminado exitosamente.");
+        return sb.toString();
+    }
+    
+    /**
+     * Muestra los datos de un usuario.
+     *
+     * @param rut El RUT del usuario a mostrar.
+     * @return Una cadena con los datos del usuario.
+     */
+    public String mostrarDatosUsuario(String rut) {
+        StringBuilder sb = new StringBuilder();
+        if (rut == null || rut.trim().isEmpty()) {
+            sb.append("Error: El RUT no puede estar vacío.");
+            return sb.toString();
+        }
+        rut = rut.trim().toUpperCase();
         Usuario usuario = usuariosPorRUT.get(rut);
         if (usuario == null) {
             sb.append("Error: Usuario no encontrado.");
             return sb.toString();
         }
-        sb.append(usuario.toString());
+        sb.append("Datos del usuario:\n");
+        sb.append("  - RUT: ").append(usuario.getRut()).append("\n");
+        sb.append("  - Nombre: ").append(usuario.getNombre()).append("\n");
+        sb.append("  - Sucursal: ").append(usuario.getSucursalAfiliacion() != null ? usuario.getSucursalAfiliacion().getNombre() : "No afiliado");
         return sb.toString();
     }
-    
+
+    /**
+     * Valida si un RUT tiene un formato válido.
+     * Este método es privado porque solo es usado internamente.
+     *
+     * @param rut El RUT a validar.
+     * @return true si el RUT es válido, false de lo contrario.
+     */
     private boolean validarRut(String rut) {
-        Pattern pattern = Pattern.compile("^\\d{7,8}-[\\dkK]$");
-        return pattern.matcher(rut).matches();
+        return rut != null && rut.matches("^\\d{7,8}-[\\dkK]$");
     }
-    
+
+    /**
+     * Busca una sucursal por su código en la lista de sucursales.
+     *
+     * @param codigo El código de la sucursal a buscar.
+     * @return La sucursal encontrada o null si no existe.
+     */
     private Sucursal buscarSucursalPorCodigo(String codigo) {
         for (Sucursal s : sucursales) {
             if (s.getCodigo().equalsIgnoreCase(codigo)) {

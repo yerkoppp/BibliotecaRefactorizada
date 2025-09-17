@@ -1,13 +1,11 @@
 /**
- * @author Yerko Osorio
+ * La clase Prestamo representa un registro de un libro prestado a un usuario
+ * por un período de tiempo definido.
  */
 package gestion;
 
 import java.time.LocalDate;
 
-/**
- * Representa un préstamo de libro
- */
 public class Prestamo {
 
 	public static final int DIAS_PRESTAMO = 14;
@@ -19,124 +17,139 @@ public class Prestamo {
 	private LocalDate fechaDevolucion;
 	
 	/**
-	 * 
+	 * Constructor principal para la clase Prestamo.
+	 * Inicializa un nuevo préstamo con el libro, el usuario, la fecha de préstamo y la fecha de vencimiento.
+	 * La sucursal se infiere automáticamente del libro.
+	 *
+	 * @param libroPrestado El libro que se presta.
+	 * @param usuario El usuario que recibe el préstamo.
+	 * @param fechaPrestamo La fecha en que se realiza el préstamo.
+	 * @param fechaVencimiento La fecha en que el préstamo vence.
 	 */
-	public Prestamo() {
-		
-		this.fechaPrestamo = LocalDate.now();
-		this.fechaVencimiento = fechaPrestamo.plusDays(DIAS_PRESTAMO);
-	}
+    public Prestamo(Libro libroPrestado, Usuario usuario, LocalDate fechaPrestamo, LocalDate fechaVencimiento) {
+        if (libroPrestado == null || usuario == null) {
+            throw new IllegalArgumentException("El libro y el usuario no pueden ser nulos.");
+        }
+        this.libroPrestado = libroPrestado;
+        this.usuario = usuario;
+        this.sucursal = libroPrestado.getSucursal();
+        this.fechaPrestamo = fechaPrestamo;
+        this.fechaVencimiento = fechaVencimiento;
+        this.fechaDevolucion = null;
+    }
+    
+    /**
+     * Constructor que crea un nuevo préstamo con la fecha de préstamo actual
+     * y la fecha de vencimiento por defecto.
+     *
+     * @param libroPrestado El libro que se presta.
+     * @param usuario El usuario que recibe el préstamo.
+     */
+    public Prestamo(Libro libroPrestado, Usuario usuario) {
+        this(libroPrestado, usuario, LocalDate.now(), LocalDate.now().plusDays(DIAS_PRESTAMO));
+    }
+	
+	// --- Métodos de acceso (Getters y Setters) con Javadoc ---
 
 	/**
-	 * @param libroPrestado
-	 * @param usuario
-	 * @param sucursal
-	 * @param fechaPrestamo
-	 */
-	public Prestamo(Libro libroPrestado, Usuario usuario, Sucursal sucursal) {
-
-		this.libroPrestado = libroPrestado;
-		this.usuario = usuario;
-		this.sucursal = sucursal;
-		this.fechaPrestamo = LocalDate.now();
-		this.fechaVencimiento = fechaPrestamo.plusDays(DIAS_PRESTAMO);
-		this.fechaDevolucion = null;
-	}
-
-	/**
-	 * @return the libroPrestado
+	 * Obtiene el libro prestado.
+	 * @return El libro prestado.
 	 */
 	public Libro getLibroPrestado() {
 		return libroPrestado;
 	}
 
 	/**
-	 * @param libroPrestado the libroPrestado to set
+	 * Establece el libro prestado.
+	 * @param libroPrestado El nuevo libro prestado.
 	 */
 	public void setLibroPrestado(Libro libroPrestado) {
 		this.libroPrestado = libroPrestado;
 	}
 
 	/**
-	 * @return the usuario
+	 * Obtiene el usuario que hizo el préstamo.
+	 * @return El usuario del préstamo.
 	 */
 	public Usuario getUsuario() {
 		return usuario;
 	}
 
 	/**
-	 * @param usuario the usuario to set
+	 * Establece el usuario del préstamo.
+	 * @param usuario El nuevo usuario del préstamo.
 	 */
 	public void setUsuario(Usuario usuario) {
 		this.usuario = usuario;
 	}
 
 	/**
-	 * @return the sucursal
+	 * Obtiene la sucursal asociada al préstamo.
+	 * @return La sucursal del préstamo.
 	 */
 	public Sucursal getSucursal() {
 		return sucursal;
 	}
 
 	/**
-	 * @param sucursal the sucursal to set
+	 * Establece la sucursal asociada al préstamo.
+	 * @param sucursal La nueva sucursal del préstamo.
 	 */
 	public void setSucursal(Sucursal sucursal) {
 		this.sucursal = sucursal;
 	}
 
 	/**
-	 * @return the fechaPrestamo
+	 * Obtiene la fecha en que se realizó el préstamo.
+	 * @return La fecha del préstamo.
 	 */
 	public LocalDate getFechaPrestamo() {
 		return fechaPrestamo;
 	}
 
 	/**
-	 * @param fechaPrestamo the fechaPrestamo to set
+	 * Establece la fecha del préstamo.
+	 * @param fechaPrestamo La nueva fecha de préstamo.
 	 */
 	public void setFechaPrestamo(LocalDate fechaPrestamo) {
 		this.fechaPrestamo = fechaPrestamo;
 	}
 
 	/**
-	 * @return the fechaVencimiento
+	 * Obtiene la fecha de vencimiento del préstamo.
+	 * @return La fecha de vencimiento.
 	 */
 	public LocalDate getFechaVencimiento() {
 		return fechaVencimiento;
 	}
 
 	/**
-	 * @param fechaVencimiento the fechaVencimiento to set
+	 * Establece la fecha de vencimiento del préstamo.
+	 * @param fechaVencimiento La nueva fecha de vencimiento.
 	 */
 	public void setFechaVencimiento(LocalDate fechaVencimiento) {
 		this.fechaVencimiento = fechaVencimiento;
 	}
 
 	/**
-	 * @return the fechaDevolucion
+	 * Obtiene la fecha en que se devolvió el libro.
+	 * @return La fecha de devolución, o null si no se ha devuelto.
 	 */
 	public LocalDate getFechaDevolucion() {
 		return fechaDevolucion;
 	}
 
 	/**
-	 * @param fechaDevolucion the fechaDevolucion to set
+	 * Establece la fecha en que se devolvió el libro.
+	 * @param fechaDevolucion La fecha de devolución.
 	 */
 	public void setFechaDevolucion(LocalDate fechaDevolucion) {
 		this.fechaDevolucion = fechaDevolucion;
 	}
 	
-	
-	
-
-	
-	
-	
-	
-	
-	
-	
-	
+	// Método de compatibilidad para gestores y reportes
+    public Libro getLibro() {
+        return libroPrestado;
+    }
 
 }

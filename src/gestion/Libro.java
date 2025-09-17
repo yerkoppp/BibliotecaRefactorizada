@@ -1,13 +1,11 @@
 /**
- * 
+ * La clase Libro representa un ejemplar en la colección de la biblioteca.
+ * Contiene información detallada sobre el libro y su estado de disponibilidad.
  */
 package gestion;
 
 import java.util.Objects;
 
-/**
- * 
- */
 public class Libro {
 
 	private String titulo;
@@ -19,186 +17,199 @@ public class Libro {
 	private boolean disponible;
 	
 	/**
-	 * 
-	 */
-	public Libro() {
-		this.disponible = true;
-	}
-	
-	// Constructor con datos básicos
-    public Libro(String titulo, String autor, String isbn) {
-        this(titulo, autor, isbn, 0, "Sin especificar");
-    }
-    
-    // Constructor sin año
-    public Libro(String titulo, String autor, String isbn, String genero) {
-        this(titulo, autor, isbn, 0, genero);
-    }
-
-	/**
-	 * @param titulo
-	 * @param autor
-	 * @param isbn
-	 * @param anio
-	 * @param genero
-	 * @param estaDisponible
+	 * Constructor principal para la clase Libro.
+	 * Inicializa un nuevo libro con todos sus atributos.
+	 *
+	 * @param titulo El título del libro.
+	 * @param autor El autor del libro.
+	 * @param isbn El ISBN único del libro.
+	 * @param anio El año de publicación del libro.
+	 * @param genero El género del libro.
 	 */
 	public Libro(String titulo, String autor, String isbn, int anio, String genero) {
-		super();
 		this.titulo = titulo;
 		this.autor = autor;
 		this.isbn = isbn;
 		this.anio = anio;
 		this.genero = genero;
-		this.disponible = true;
+		this.disponible = true; // Un libro se inicializa como disponible
 	}
 	
-	
 	/**
-	 * @return el título del libro.
+	 * Constructor para crear un libro con datos básicos.
+	 * Los valores por defecto para año y género son 0 y "Sin especificar".
+	 *
+	 * @param titulo El título del libro.
+	 * @param autor El autor del libro.
+	 * @param isbn El ISBN único del libro.
+	 */
+    public Libro(String titulo, String autor, String isbn) {
+        this(titulo, autor, isbn, 0, "Sin especificar"); // Llama al constructor principal
+    }
+    
+    /**
+     * Constructor para crear un libro sin especificar el año.
+     *
+     * @param titulo El título del libro.
+     * @param autor El autor del libro.
+     * @param isbn El ISBN único del libro.
+     * @param genero El género del libro.
+     */
+    public Libro(String titulo, String autor, String isbn, String genero) {
+        this(titulo, autor, isbn, 0, genero); // Llama al constructor principal
+    }
+	
+	// --- Métodos de acceso (Getters y Setters) con Javadoc ---
+
+	/**
+	 * Obtiene el título del libro.
+	 * @return El título del libro.
 	 */
 	public String getTitulo() {
 		return titulo;
 	}
 
 	/**
-	 * @param titulo the titulo to set
+	 * Establece el título del libro.
+	 * @param titulo El nuevo título.
 	 */
 	public void setTitulo(String titulo) {
 		this.titulo = titulo;
 	}
 
 	/**
-	 * @return el autor del libro.
+	 * Obtiene el autor del libro.
+	 * @return El autor del libro.
 	 */
 	public String getAutor() {
 		return autor;
 	}
 
 	/**
-	 * @param autor the autor to set
+	 * Establece el autor del libro.
+	 * @param autor El nuevo autor.
 	 */
 	public void setAutor(String autor) {
 		this.autor = autor;
 	}
 
 	/**
-	 * @return the isbn
+	 * Obtiene el ISBN del libro.
+	 * @return El ISBN del libro.
 	 */
 	public String getIsbn() {
 		return isbn;
 	}
 
 	/**
-	 * @param isbn the isbn to set
+	 * Establece el ISBN del libro.
+	 * @param isbn El nuevo ISBN.
 	 */
 	public void setIsbn(String isbn) {
 		this.isbn = isbn;
 	}
 
 	/**
-	 * @return the anio
+	 * Obtiene el año de publicación del libro.
+	 * @return El año de publicación.
 	 */
 	public int getAnio() {
 		return anio;
 	}
 
 	/**
-	 * @param anio the anio to set
+	 * Establece el año de publicación del libro.
+	 * @param anio El nuevo año de publicación.
 	 */
 	public void setAnio(int anio) {
 		this.anio = anio;
 	}
 
 	/**
-	 * @return the genero
+	 * Obtiene el género del libro.
+	 * @return El género del libro.
 	 */
 	public String getGenero() {
 		return genero;
 	}
 
 	/**
-	 * @param genero the genero to set
+	 * Establece el género del libro.
+	 * @param genero El nuevo género.
 	 */
 	public void setGenero(String genero) {
 		this.genero = genero;
 	}
 
 	/**
-	 * @return the sucursal
+	 * Obtiene la sucursal a la que pertenece el libro.
+	 * @return La sucursal o null si no está asignado.
 	 */
 	public Sucursal getSucursal() {
 		return sucursal;
 	}
 
 	/**
-	 * @param sucursal the sucursal to set
+	 * Establece la sucursal a la que pertenece el libro.
+	 * @param sucursal La sucursal.
 	 */
 	public void setSucursal(Sucursal sucursal) {
 		this.sucursal = sucursal;
 	}
 
 	/**
-	 * @return true si el libro está disponible, false en caso contrario.
+	 * Verifica si el libro está disponible para préstamo.
+	 * @return true si el libro está disponible, false de lo contrario.
 	 */
 	public boolean isDisponible() {
 		return disponible;
 	}
 
 	/**
-	 * @param estaDisponible the estaDisponible to set
+	 * Establece el estado de disponibilidad del libro.
+	 * @param disponible El nuevo estado de disponibilidad.
 	 */
 	public void setDisponible(boolean disponible) {
 		this.disponible = disponible;
 	}
 
 	/**
-	 * Compara este objeto Libro con el objeto especificado para verificar si son iguales.
-	 * Dos libros se consideran iguales si tienen el mismo ISBN.
-	 *
-	 * @param obj el objeto con el que comparar.
-	 * @return true si los objetos son iguales, false en caso contrario.
+	 * Compara si este objeto Libro es igual a otro.
+	 * La igualdad se basa en el ISBN.
+	 * @param obj El objeto a comparar.
+	 * @return true si los libros tienen el mismo ISBN, false de lo contrario.
 	 */
 	@Override
 	public boolean equals(Object obj) {
-		// 1. Verificación de identidad: Si es el mismo objeto en memoria, son iguales.
 		if (this == obj) {
 			return true;
 		}
-		// 2. Verificación de tipo nulo y tipo de clase: Si el objeto es null o no es de la misma clase, no son iguales.
-		//    getClass() es más estricto (misma clase exacta), instanceof es más flexible (misma clase o subclase).
-		//    Para entidades de negocio como Libro, getClass() suele ser preferible.
 		if (obj == null || getClass() != obj.getClass()) {
 			return false;
 		}
-		// 3. Casteo: El objeto es del mismo tipo, se puede castear.
 		Libro otroLibro = (Libro) obj;
-		// 4. Comparación de atributos clave: Dos libros son iguales si sus ISBNs son iguales.
-		//    Usamos Objects.equals() para manejar posibles valores null en el ISBN de forma segura.
 		return Objects.equals(this.isbn, otroLibro.isbn);
 	}
 
 	/**
-	 * Retorna un valor de código hash para el objeto.
-	 * Este método es compatible con equals(); dos objetos que son iguales según
-	 * el método equals() deben tener el mismo valor de código hash.
-	 *
-	 * @return un valor de código hash para este objeto.
+	 * Genera un código hash basado en el ISBN del libro.
+	 * @return El código hash.
 	 */
 	@Override
 	public int hashCode() {
-		// Genera el código hash basándose en el mismo atributo que se usa para equals (ISBN).
 		return Objects.hash(isbn);
 	}
 	
+	/**
+	 * Retorna una representación en cadena de la información del libro.
+	 * @return Una cadena formateada con los detalles del libro.
+	 */
 	@Override
 	public String toString() {
 		return String.format("Título: %s, Autor: %s, ISBN: %s, Año: %d, "
-				+ "Género: %s, Sucursal: %s, Disponible: %s%n",
-				this.titulo,this.autor,this.isbn,this.anio, this.genero, 
-				this.sucursal.getNombre(), this.disponible ? "Sí" : "No");
+				+ "Género: %s, Sucursal: %s, Disponible: %s",
+				this.titulo, this.autor, this.isbn, this.anio, this.genero,
+				this.sucursal == null ? "No asignada" : this.sucursal.getNombre(),
+				this.disponible ? "Sí" : "No");
 	}
-	
-	
-
 }
