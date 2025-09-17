@@ -16,7 +16,6 @@ public class Sucursal {
 	private String codigo;
 	private ArrayList<Libro> coleccion;
 	private ArrayList<Usuario> usuariosAfiliados;
-	private ArrayList<Prestamo> prestamosActivos;
 
 	/**
 	 * 
@@ -24,7 +23,6 @@ public class Sucursal {
 	public Sucursal() {
 		this.coleccion = new ArrayList<>();
 		this.usuariosAfiliados = new ArrayList<Usuario>();
-		this.prestamosActivos = new ArrayList<Prestamo>();
 	}
 	
 	public Sucursal(String nombre, String codigo) {
@@ -32,7 +30,14 @@ public class Sucursal {
 		this.codigo = codigo;
 	    this.coleccion = new ArrayList<>();
 		this.usuariosAfiliados = new ArrayList<Usuario>();
-		this.prestamosActivos = new ArrayList<Prestamo>();
+	}
+	
+	public Sucursal(String nombre, String direccion, String codigo) {
+		this.nombre = nombre;
+		this.direccion = direccion;
+		this.codigo = codigo;
+	    this.coleccion = new ArrayList<>();
+		this.usuariosAfiliados = new ArrayList<Usuario>();
 	}
 
 	/**
@@ -51,7 +56,7 @@ public class Sucursal {
 			this.coleccion.addAll(coleccionInicial); // Copiar los libros
 		}
 		this.usuariosAfiliados = new ArrayList<Usuario>();
-		this.prestamosActivos = new ArrayList<Prestamo>();
+		
 	}
 
 	public void mostrarInventarioLibros() {
@@ -86,103 +91,6 @@ public class Sucursal {
 		return false;
 	}
 
-	public boolean prestarLibro(Usuario usuario, Libro libro) {
-
-		if (libro == null || usuario == null) {
-			throw new IllegalArgumentException("EL libro o cliente no existen");
-		}
-
-		Prestamo prestamo = new Prestamo();
-		prestamo.setSucursal(this);
-
-		if (!usuariosAfiliados.contains(usuario)) {
-			throw new IllegalArgumentException("El cliente no se encuentra afiliado a la sucursal.");
-		}
-		
-		if (!coleccion.contains(libro)) { 
-			throw new IllegalArgumentException("El libro no está disponible en la colección de esta sucursal.");
-		}
-		
-		Libro libroEnColeccion = null;
-		for (Libro l : coleccion) {
-			if (l.equals(libro)) { // Usa el método equals para encontrar el libro por ISBN
-				libroEnColeccion = l;
-				break;
-			}
-		}
-		
-		if (libroEnColeccion == null) {
-			throw new IllegalArgumentException("Error interno: Libro encontrado en colección pero no accesible.");
-		}
-		
-		if (!estaLibroDisponibleEnSucursal(libro)) {
-			throw new IllegalArgumentException("El libro no está en disponible en la sucursal.");
-		}
-		
-		if (!libro.isDisponible()) {
-			throw new IllegalArgumentException("El libro no se encuentra disponible.");
-		}
-					if (usuario.getPrestamosActivos() == Usuario.PRESTAMOS_MAXIMO) {
-						throw new IllegalArgumentException("Cliente excede el máximo de libros prestados");
-					} else {
-						usuario.getLibrosPrestados().add(libro);
-						prestamo.setLibroPrestado(libro);
-						libro.setDisponible(false);
-						prestamo.setUsuario(usuario);
-						usuario.setPrestamosActivos(usuario.getPrestamosActivos() + 1);
-						prestamosActivos.add(prestamo);
-						return true;
-					}
-
-	}
-
-	public boolean devolverLibro(Usuario usuario, Libro libro) {
-		if (libro == null || usuario == null) {
-			throw new IllegalArgumentException("El libro o cliente no existen.");
-		}
-
-		Prestamo prestamoEncontrado = null;
-		for (Prestamo prestamo : prestamosActivos) {
-
-			if (prestamo.getLibroPrestado().equals(libro) && prestamo.getUsuario().equals(usuario)) {
-				prestamoEncontrado = prestamo;
-				break;
-			}
-		}
-
-		if (prestamoEncontrado == null) {
-			throw new IllegalArgumentException(
-					"El libro no se registra como prestado a este usuario en esta sucursal.");
-		}
-
-		// Obtener la instancia real del libro de la colección de la sucursal para
-		// actualizar su estado
-		Libro libroEnColeccion = null;
-		for (Libro l : coleccion) {
-			if (l.equals(libro)) { // Encontrar la instancia del libro por su ISBN
-				libroEnColeccion = l;
-				break;
-			}
-		}
-		
-		if (libroEnColeccion == null) {
-			// Esto indicaría un error grave en la gestión de la colección, el libro no debería haber desaparecido
-			throw new IllegalArgumentException("Error interno: El libro prestado no se encuentra en la colección de la sucursal.");
-		}
-		
-		if (libroEnColeccion.isDisponible()) {
-			throw new IllegalArgumentException("El libro ya se encuentra disponible. No se puede devolver.");
-		}
-		if (!usuario.getLibrosPrestados().contains(libro)) {
-			throw new IllegalArgumentException("Usuario no registra este libro como prestado.");
-		}
-
-		usuario.getLibrosPrestados().remove(libro);
-		usuario.setPrestamosActivos(usuario.getPrestamosActivos() - 1);
-		libro.setDisponible(true);
-		prestamosActivos.remove(prestamoEncontrado);
-		return true;
-	}
 
 	/**
 	 * @return the nombre
@@ -226,19 +134,7 @@ public class Sucursal {
 		return coleccion;
 	}
 
-	/**
-	 * @return the prestamosActivos
-	 */
-	public ArrayList<Prestamo> getPrestamosActivos() {
-		return prestamosActivos;
-	}
 
-	/**
-	 * @param prestamosActivos the prestamosActivos to set
-	 */
-	public void setPrestamosActivos(ArrayList<Prestamo> prestamosActivos) {
-		this.prestamosActivos = prestamosActivos;
-	}
 
 	public void agregarLibro(Libro libro) {
 
@@ -282,8 +178,11 @@ public class Sucursal {
 			throw new IllegalArgumentException(
 					"Error!. El usuario seleccionado se encuentra afiliado a otra sucursal.");
 		}
+		if (this.usuariosAfiliados == null) {
+	        this.usuariosAfiliados = new ArrayList<>();
+	    }
 
-		usuariosAfiliados.add(usuario);
+		this.usuariosAfiliados.add(usuario);
 		usuario.setSucursalAfiliada(this);
 	}
 
@@ -372,8 +271,8 @@ public class Sucursal {
 	@Override
 	public String toString() {
 		return String.format(
-				"Sucursal: %s (Código: %s, Dirección: %s, Libros: %d, Usuarios Afiliados: %d, Préstamos Activos: %d)",
-				nombre, codigo, direccion, coleccion.size(), usuariosAfiliados.size(), prestamosActivos.size());
+				"Sucursal: %s (Código: %s, Dirección: %s, Libros: %d, Usuarios Afiliados: %d)",
+				nombre, codigo, direccion, coleccion.size(), usuariosAfiliados.size());
 	}
 
 }
