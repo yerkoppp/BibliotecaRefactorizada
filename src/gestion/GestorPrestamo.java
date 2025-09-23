@@ -1,6 +1,7 @@
 /**
  * La clase GestorPrestamo se encarga de las operaciones de negocio
  * relacionadas con la gestión de préstamos, devoluciones y extensiones de libros.
+ * Modificada para usar búsqueda por título en lugar de ISBN.
  * Lanza IllegalArgumentException en caso de errores de negocio.
  */
 package gestion;
@@ -13,10 +14,156 @@ public class GestorPrestamo {
     
     private ArrayList<Prestamo> prestamos;
     private HashMap<String, Usuario> usuariosPorRUT;
+    private HashMap<String, Libro> librosPorISBN;
     
-    public GestorPrestamo(ArrayList<Prestamo> prestamos, HashMap<String, Usuario> usuariosPorRUT) {
+    private static final int DIAS_EXTENSION_PRESTAMO = 7;
+
+    public GestorPrestamo(ArrayList<Prestamo> prestamos, HashMap<String, Usuario> usuariosPorRUT, HashMap<String, Libro> librosPorISBN) {
         this.prestamos = prestamos;
         this.usuariosPorRUT = usuariosPorRUT;
+        this.librosPorISBN = librosPorISBN;
+    }
+    
+    /**
+     * Ejecuta una opción de gestión de préstamo basada en un número y parámetros.
+     *
+     * @param opcion El número de la opción a ejecutar.
+     * @param parametros Los datos necesarios para la operación.
+     * @return Un mensaje que indica el resultado de la operación.
+     */
+    public String ejecutarOpcion(int opcion, String... parametros) {
+        try {
+            switch (opcion) {
+                case 1:
+                    if (parametros.length >= 2) {
+                        String rut = parametros[0];
+                        String titulo = parametros[1];
+                        Libro libro = buscarLibroPorTitulo(titulo);
+                        if (libro == null) {
+                            return "Error: No se encontró ningún libro disponible con el título: " + titulo;
+                        }
+                        return "Préstamo creado: " + prestarLibro(rut, libro);
+                    } else {
+                        return "Faltan parámetros para prestar libro.";
+                    }
+                case 2:
+                    if (parametros.length >= 2) {
+                        String rut = parametros[0];
+                        String titulo = parametros[1];
+                        Libro libro = buscarLibroEnPrestamosUsuario(rut, titulo);
+                        if (libro == null) {
+                            return "Error: No se encontró un préstamo activo del libro '" + titulo + "' para el usuario con RUT: " + rut;
+                        }
+                        devolverLibro(rut, libro);
+                        return "Devolución registrada exitosamente.";
+                    } else {
+                        return "Faltan parámetros para devolver libro.";
+                    }
+                case 3:
+                    if (parametros.length >= 2) {
+                        String rut = parametros[0];
+                        String titulo = parametros[1];
+                        Libro libro = buscarLibroEnPrestamosUsuario(rut, titulo);
+                        if (libro == null) {
+                            return "Error: No se encontró un préstamo activo del libro '" + titulo + "' para el usuario con RUT: " + rut;
+                        }
+                        extenderFechaPrestamo(rut, libro);
+                        return "Fecha de vencimiento extendida exitosamente.";
+                    } else {
+                        return "Faltan parámetros para extender la fecha de préstamo.";
+                    }
+                case 4:
+                    if (parametros.length >= 1) {
+                        return mostrarPrestamosActivosUsuario(parametros[0]);
+                    } else {
+                        return "Falta el RUT para mostrar préstamos.";
+                    }
+                case 0:
+                    return "";
+                default:
+                    return "Opción no válida. Por favor, intente de nuevo.";
+            }
+        } catch (IllegalArgumentException e) {
+            return "Error: " + e.getMessage();
+        }
+    }
+    
+    /**
+     * Busca un libro disponible por título en todas las sucursales.
+     * Prioriza libros de la sucursal del usuario si está disponible.
+     *
+     * @param titulo El título del libro a buscar.
+     * @return El libro encontrado y disponible, o null si no se encuentra.
+     */
+    private Libro buscarLibroPorTitulo(String titulo) {
+        if (titulo == null || titulo.trim().isEmpty()) {
+            return null;
+        }
+        
+        titulo = titulo.trim().toLowerCase();
+        
+        for (Libro libro : librosPorISBN.values()) {
+            if (libro.getTitulo().toLowerCase().contains(titulo) && libro.isDisponible()) {
+                return libro;
+            }
+        }
+        return null;
+    }
+    
+    /**
+     * Busca un libro específico en los préstamos activos de un usuario.
+     *
+     * @param rutUsuario El RUT del usuario.
+     * @param titulo El título del libro a buscar.
+     * @return El libro encontrado en préstamos del usuario, o null si no se encuentra.
+     */
+    private Libro buscarLibroEnPrestamosUsuario(String rutUsuario, String titulo) {
+        if (rutUsuario == null || titulo == null) {
+            return null;
+        }
+        
+        titulo = titulo.trim().toLowerCase();
+        
+        for (Prestamo prestamo : prestamos) {
+            if (prestamo.getUsuario().getRut().equalsIgnoreCase(rutUsuario) && 
+                prestamo.getFechaDevolucion() == null &&
+                prestamo.getLibro().getTitulo().toLowerCase().contains(titulo)) {
+                return prestamo.getLibro();
+            }
+        }
+        return null;
+    }
+    
+    /**
+     * Muestra los libros disponibles que coinciden con el título proporcionado.
+     * Útil para que el usuario vea opciones antes de hacer un préstamo.
+     *
+     * @param titulo El título a buscar.
+     * @return Una cadena con los libros encontrados.
+     */
+    public String mostrarLibrosDisponiblesPorTitulo(String titulo) {
+        StringBuilder sb = new StringBuilder();
+        if (titulo == null || titulo.trim().isEmpty()) {
+            return "Error: Debe proporcionar un título para buscar.";
+        }
+        
+        titulo = titulo.trim().toLowerCase();
+        sb.append("Libros disponibles que contienen '").append(titulo).append("':\n");
+        
+        boolean encontrados = false;
+        for (Libro libro : librosPorISBN.values()) {
+            if (libro.getTitulo().toLowerCase().contains(titulo) && libro.isDisponible()) {
+                sb.append("- ").append(libro.getTitulo()).append(" por ").append(libro.getAutor())
+                  .append(" (").append(libro.getSucursal().getNombre()).append(")\n");
+                encontrados = true;
+            }
+        }
+        
+        if (!encontrados) {
+            sb.append("No se encontraron libros disponibles con ese título.");
+        }
+        
+        return sb.toString();
     }
     
     /**
@@ -41,8 +188,6 @@ public class GestorPrestamo {
             throw new IllegalArgumentException("Usuario no encontrado.");
         }
         
-        // Asumimos que la lógica del límite de préstamos está en la clase Usuario
-        // y que el gestor lo comprueba
         if (usuario.getPrestamosActivos() >= Usuario.PRESTAMOS_MAXIMO) {
             throw new IllegalArgumentException("El usuario ya ha alcanzado el límite de " + Usuario.PRESTAMOS_MAXIMO + " préstamos.");
         }
@@ -51,11 +196,10 @@ public class GestorPrestamo {
             throw new IllegalArgumentException("El libro no está disponible para préstamo.");
         }
         
-        // Se crea el préstamo y se le delega la lógica al usuario y libro
         Prestamo nuevoPrestamo = new Prestamo(libro, usuario);
         prestamos.add(nuevoPrestamo);
-        libro.setDisponible(false); // La clase Libro se encarga de su propio estado
-        usuario.setPrestamosActivos(usuario.getPrestamosActivos() + 1); // El gestor actualiza el estado del usuario
+        libro.setDisponible(false);
+        usuario.setPrestamosActivos(usuario.getPrestamosActivos() + 1);
         
         return nuevoPrestamo;
     }
@@ -99,7 +243,7 @@ public class GestorPrestamo {
             throw new IllegalArgumentException("No se encontró un préstamo activo para ese usuario y libro.");
         }
         
-        prestamoEncontrado.setFechaVencimiento(prestamoEncontrado.getFechaVencimiento().plusDays(7));
+        prestamoEncontrado.setFechaVencimiento(prestamoEncontrado.getFechaVencimiento().plusDays(DIAS_EXTENSION_PRESTAMO));
     }
 
     /**
@@ -139,7 +283,6 @@ public class GestorPrestamo {
     
     /**
      * Busca un préstamo activo para un usuario y un libro.
-     * Este método es privado porque es una ayuda interna del gestor.
      *
      * @param rutUsuario El RUT del usuario.
      * @param libro El libro a buscar.

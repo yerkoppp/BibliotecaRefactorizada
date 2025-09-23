@@ -49,6 +49,8 @@ public class GestorSucursal {
                     }
                 case 3:
                     return mostrarTodasSucursales();
+                case 4:
+                    //return buscarSucursalPorCodigo(null);
                 case 0:
                     return "";
                 default:
@@ -115,4 +117,6 @@ public class GestorSucursal {
         }
         return sb.toString();
     }
+    
+ 
 }

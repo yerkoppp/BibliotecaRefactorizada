@@ -7,7 +7,6 @@ package gestion;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.regex.Pattern;
 
 public class GestorUsuario {
     
@@ -92,7 +91,12 @@ public class GestorUsuario {
         }
         
         try {
-            Usuario nuevoUsuario = new Usuario(rut, nombre.trim(), null, sucursalEncontrada);
+        	rut = ValidadorRUT.normalizarRut(rut);
+        	if (!ValidadorRUT.esRutValido(rut)) {
+        	    throw new IllegalArgumentException("RUT inválido. Formato esperado: 12345678-9 o 12345678-K");
+        	}
+            Usuario nuevoUsuario = new Usuario(nombre.trim(), rut, null, null);
+            
             // El método afiliarUsuario ya maneja la lógica de agregar el usuario a la sucursal
             sucursalEncontrada.afiliarUsuario(nuevoUsuario);
             usuariosPorRUT.put(rut, nuevoUsuario);
@@ -121,7 +125,10 @@ public class GestorUsuario {
             sb.append("Error: Todos los campos son obligatorios.");
             return sb.toString();
         }
-        rut = rut.trim().toUpperCase();
+        rut = ValidadorRUT.normalizarRut(rut);
+        if (!ValidadorRUT.esRutValido(rut)) {
+            return "Error: RUT inválido. Formato esperado: 12345678-9 o 12345678-K";
+        }
         Usuario usuario = usuariosPorRUT.get(rut);
         if (usuario == null) {
             sb.append("Error: Usuario no encontrado.");
@@ -162,7 +169,10 @@ public class GestorUsuario {
             sb.append("Error: El RUT no puede estar vacío.");
             return sb.toString();
         }
-        rut = rut.trim().toUpperCase();
+        rut = ValidadorRUT.normalizarRut(rut);
+        if (!ValidadorRUT.esRutValido(rut)) {
+            return "Error: RUT inválido. Formato esperado: 12345678-9 o 12345678-K";
+        }
         Usuario usuario = usuariosPorRUT.remove(rut);
         if (usuario == null) {
             sb.append("Error: Usuario no encontrado.");
@@ -189,7 +199,10 @@ public class GestorUsuario {
             sb.append("Error: El RUT no puede estar vacío.");
             return sb.toString();
         }
-        rut = rut.trim().toUpperCase();
+        rut = ValidadorRUT.normalizarRut(rut);
+        if (!ValidadorRUT.esRutValido(rut)) {
+            return "Error: RUT inválido. Formato esperado: 12345678-9 o 12345678-K";
+        }
         Usuario usuario = usuariosPorRUT.get(rut);
         if (usuario == null) {
             sb.append("Error: Usuario no encontrado.");
@@ -200,17 +213,6 @@ public class GestorUsuario {
         sb.append("  - Nombre: ").append(usuario.getNombre()).append("\n");
         sb.append("  - Sucursal: ").append(usuario.getSucursalAfiliacion() != null ? usuario.getSucursalAfiliacion().getNombre() : "No afiliado");
         return sb.toString();
-    }
-
-    /**
-     * Valida si un RUT tiene un formato válido.
-     * Este método es privado porque solo es usado internamente.
-     *
-     * @param rut El RUT a validar.
-     * @return true si el RUT es válido, false de lo contrario.
-     */
-    private boolean validarRut(String rut) {
-        return rut != null && rut.matches("^\\d{7,8}-[\\dkK]$");
     }
 
     /**

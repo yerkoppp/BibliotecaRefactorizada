@@ -22,17 +22,11 @@ public class GestorBiblioteca {
      * Constructor principal de GestorBiblioteca.
      * Inicializa todas las clases gestoras con las estructuras de datos
      * compartidas del sistema.
-     *
-     * @param sucursales La lista principal de sucursales.
-     * @param prestamos La lista de todos los préstamos.
-     * @param usuariosPorRUT Un mapa de usuarios para un acceso rápido.
-     * @param librosPorISBN Un mapa de libros para un acceso rápido.
-     * @param sucursalesPorCodigo Un mapa de sucursales para un acceso rápido.
      */
     public GestorBiblioteca(ArrayList<Sucursal> sucursales, ArrayList<Prestamo> prestamos, HashMap<String, Usuario> usuariosPorRUT, HashMap<String, Libro> librosPorISBN, HashMap<String, Sucursal> sucursalesPorCodigo) {
-        this.gestorLibros = new GestorLibro(sucursales, librosPorISBN, null);
+        this.gestorLibros = new GestorLibro(sucursales, librosPorISBN);
         this.gestorUsuarios = new GestorUsuario(sucursales, usuariosPorRUT);
-        this.gestorPrestamos = new GestorPrestamo(prestamos, usuariosPorRUT); // Corregido para coincidir con el constructor de GestorPrestamo
+        this.gestorPrestamos = new GestorPrestamo(prestamos, usuariosPorRUT, librosPorISBN);
         this.gestorSucursal = new GestorSucursal(sucursales, sucursalesPorCodigo);
         this.gestorReportes = new GestorReportes(sucursales, prestamos);
         this.datosDePrueba = new DatosDePrueba(sucursales, prestamos, usuariosPorRUT, librosPorISBN, sucursalesPorCodigo);
@@ -40,10 +34,6 @@ public class GestorBiblioteca {
 
     /**
      * Delega la ejecución de una opción de préstamos al gestor correspondiente.
-     *
-     * @param opcion El número de la opción.
-     * @param parametros Los datos necesarios para la operación.
-     * @return El resultado de la operación.
      */
     public String ejecutarOpcionPrestamos(int opcion, String... parametros) {
         return gestorPrestamos.ejecutarOpcion(opcion, parametros);
@@ -51,10 +41,6 @@ public class GestorBiblioteca {
 
     /**
      * Delega la ejecución de una opción de usuarios al gestor correspondiente.
-     *
-     * @param opcion El número de la opción.
-     * @param parametros Los datos necesarios para la operación.
-     * @return El resultado de la operación.
      */
     public String ejecutarOpcionUsuarios(int opcion, String... parametros) {
         return gestorUsuarios.ejecutarOpcion(opcion, parametros);
@@ -62,10 +48,6 @@ public class GestorBiblioteca {
     
     /**
      * Delega la ejecución de una opción de libros al gestor correspondiente.
-     *
-     * @param opcion El número de la opción.
-     * @param parametros Los datos necesarios para la operación.
-     * @return El resultado de la operación.
      */
     public String ejecutarOpcionLibros(int opcion, String... parametros) {
         return gestorLibros.ejecutarOpcion(opcion, parametros);
@@ -73,10 +55,6 @@ public class GestorBiblioteca {
     
     /**
      * Delega la ejecución de una opción de sucursales al gestor correspondiente.
-     *
-     * @param opcion El número de la opción.
-     * @param parametros Los datos necesarios para la operación.
-     * @return El resultado de la operación.
      */
     public String ejecutarOpcionSucursales(int opcion, String... parametros) {
         return gestorSucursal.ejecutarOpcion(opcion, parametros);
@@ -84,13 +62,20 @@ public class GestorBiblioteca {
     
     /**
      * Delega la ejecución de una opción de reportes al gestor correspondiente.
-     *
-     * @param opcion El número de la opción.
-     * @param parametros Los datos necesarios para la operación.
-     * @return El resultado de la operación.
      */
     public String ejecutarOpcionReportes(int opcion, String... parametros) {
-        return gestorReportes.ejecutarOpcion(opcion, parametros);
+        return gestorReportes.ejecutarOpcion(opcion);
+    }
+    
+    /**
+     * Busca libros disponibles por título.
+     * Método agregado para facilitar la búsqueda antes de hacer préstamos.
+     *
+     * @param titulo El título del libro a buscar.
+     * @return Una cadena con los libros encontrados.
+     */
+    public String buscarLibrosDisponibles(String titulo) {
+        return gestorPrestamos.mostrarLibrosDisponiblesPorTitulo(titulo);
     }
     
     /**

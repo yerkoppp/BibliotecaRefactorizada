@@ -4,15 +4,7 @@ package gestion;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Scanner;
 
-import gestion.Libro;
-import gestion.Menu;
-import gestion.Prestamo;
-import gestion.Sucursal;
-import gestion.Usuario;
-
-import java.util.Arrays;
 
 public class DatosDePrueba {
 
@@ -183,35 +175,35 @@ public class DatosDePrueba {
 
 		// Préstamos ACTIVOS (sin fecha de devolución)
 
-		// María tiene 3 préstamos activos
-		Prestamo prestamo1 = new Prestamo(usuario1, sucursal1.buscarLibroPorTitulo("Crónica de una muerte anunciada"), 
+		//Libro libroPrestado, Usuario usuario, LocalDate fechaPrestamo, LocalDate fechaVencimiento
+		Prestamo prestamo1 = new Prestamo(sucursal1.buscarLibroPorTitulo("Crónica de una muerte anunciada"), usuario1, 
 				LocalDate.now().minusDays(5), LocalDate.now().plusDays(9));
 		sucursal1.buscarLibroPorTitulo("Crónica de una muerte anunciada").setDisponible(false);
 		prestamos.add(prestamo1);
 
-		Prestamo prestamo2 = new Prestamo(usuario1, sucursal1.buscarLibroPorTitulo("El psicoanalista"), 
+		Prestamo prestamo2 = new Prestamo(sucursal1.buscarLibroPorTitulo("El psicoanalista"), usuario1,
 				LocalDate.now().minusDays(10), LocalDate.now().plusDays(4));
 		sucursal1.buscarLibroPorTitulo("El psicoanalista").setDisponible(false);
 		prestamos.add(prestamo2);
 
-		Prestamo prestamo3 = new Prestamo(usuario1, sucursal1.buscarLibroPorTitulo("Fahrenheit 451"), 
+		Prestamo prestamo3 = new Prestamo(sucursal1.buscarLibroPorTitulo("Fahrenheit 451"), usuario1,  
 				LocalDate.now().minusDays(3), LocalDate.now().plusDays(11));
 		sucursal1.buscarLibroPorTitulo("Fahrenheit 451").setDisponible(false);
 		prestamos.add(prestamo3);
 
 		// Carlos tiene 2 préstamos activos
-		Prestamo prestamo4 = new Prestamo(usuario2, sucursal1.buscarLibroPorTitulo("Sapiens: De animales a dioses"), 
+		Prestamo prestamo4 = new Prestamo(sucursal1.buscarLibroPorTitulo("Sapiens: De animales a dioses"), usuario2, 
 				LocalDate.now().minusDays(7), LocalDate.now().plusDays(7));
 		sucursal1.buscarLibroPorTitulo("Sapiens: De animales a dioses").setDisponible(false);
 		prestamos.add(prestamo4);
 
-		Prestamo prestamo5 = new Prestamo(usuario2, sucursal1.buscarLibroPorTitulo("El nombre del viento"), 
+		Prestamo prestamo5 = new Prestamo(sucursal1.buscarLibroPorTitulo("El nombre del viento"), usuario2,  
 				LocalDate.now().minusDays(1), LocalDate.now().plusDays(13));
 		sucursal1.buscarLibroPorTitulo("El nombre del viento").setDisponible(false);
 		prestamos.add(prestamo5);
 
 		// Pedro tiene 1 préstamo activo
-		Prestamo prestamo6 = new Prestamo(usuario4, sucursal2.buscarLibroPorTitulo("Harry Potter y la piedra filosofal"), 
+		Prestamo prestamo6 = new Prestamo(sucursal2.buscarLibroPorTitulo("Harry Potter y la piedra filosofal"), usuario4, 
 				LocalDate.now().minusDays(8), LocalDate.now().plusDays(6));
 		sucursal2.buscarLibroPorTitulo("Harry Potter y la piedra filosofal").setDisponible(false);
 		prestamos.add(prestamo6);
@@ -219,19 +211,19 @@ public class DatosDePrueba {
 		// PRÉSTAMOS VENCIDOS (activos pero con fecha de vencimiento pasada)
 
 		// Laura tiene 1 préstamo VENCIDO
-		Prestamo prestamoVencido1 = new Prestamo(usuario5, sucursal2.buscarLibroPorTitulo("La sombra del viento"), 
+		Prestamo prestamoVencido1 = new Prestamo(sucursal2.buscarLibroPorTitulo("La sombra del viento"), usuario5,  
 				LocalDate.now().minusDays(20), LocalDate.now().minusDays(6));
 		sucursal2.buscarLibroPorTitulo("La sombra del viento").setDisponible(false);
 		prestamos.add(prestamoVencido1);
 
 		// Diego tiene 1 préstamo VENCIDO
-		Prestamo prestamoVencido2 = new Prestamo(usuario6, sucursal3.buscarLibroPorTitulo("1984"), 
+		Prestamo prestamoVencido2 = new Prestamo(sucursal3.buscarLibroPorTitulo("1984"), usuario6, 
 				LocalDate.now().minusDays(18), LocalDate.now().minusDays(4));
 		sucursal3.buscarLibroPorTitulo("1984").setDisponible(false);
 		prestamos.add(prestamoVencido2);
 
 		// Roberto tiene 1 préstamo VENCIDO
-		Prestamo prestamoVencido3 = new Prestamo(usuario8, sucursal4.buscarLibroPorTitulo("Drácula"), 
+		Prestamo prestamoVencido3 = new Prestamo(sucursal4.buscarLibroPorTitulo("Drácula"), usuario8, 
 				LocalDate.now().minusDays(25), LocalDate.now().minusDays(11));
 		sucursal4.buscarLibroPorTitulo("Drácula").setDisponible(false);
 		prestamos.add(prestamoVencido3);
@@ -239,41 +231,41 @@ public class DatosDePrueba {
 		// PRÉSTAMOS DEVUELTOS (con fecha de devolución)
 
 		// Ana devolvió libros (historial de préstamos)
-		Prestamo prestamoDevuelto1 = new Prestamo(usuario3, sucursal1.buscarLibroPorTitulo("El Principito"), 
+		Prestamo prestamoDevuelto1 = new Prestamo(sucursal1.buscarLibroPorTitulo("El Principito"), usuario3, 
 				LocalDate.now().minusDays(30), LocalDate.now().minusDays(16));
 		prestamoDevuelto1.setFechaDevolucion(LocalDate.now().minusDays(18)); // Devolvió a tiempo
 		prestamos.add(prestamoDevuelto1);
 
-		Prestamo prestamoDevuelto2 = new Prestamo(usuario3, sucursal2.buscarLibroPorTitulo("El Alquimista"), 
+		Prestamo prestamoDevuelto2 = new Prestamo(sucursal2.buscarLibroPorTitulo("El Alquimista"), usuario3, 
 				LocalDate.now().minusDays(45), LocalDate.now().minusDays(31));
 		prestamoDevuelto2.setFechaDevolucion(LocalDate.now().minusDays(28)); // Devolvió con retraso
 		prestamos.add(prestamoDevuelto2);
 
 		// Carmen devolvió libros
-		Prestamo prestamoDevuelto3 = new Prestamo(usuario7, sucursal3.buscarLibroPorTitulo("Cien años de soledad"), 
+		Prestamo prestamoDevuelto3 = new Prestamo(sucursal3.buscarLibroPorTitulo("Cien años de soledad"), usuario7, 
 				LocalDate.now().minusDays(60), LocalDate.now().minusDays(46));
 		prestamoDevuelto3.setFechaDevolucion(LocalDate.now().minusDays(50)); // Devolvió a tiempo
 		prestamos.add(prestamoDevuelto3);
 
 		// Patricia devolvió libros
-		Prestamo prestamoDevuelto4 = new Prestamo(usuario9, sucursal4.buscarLibroPorTitulo("El aleph"), 
+		Prestamo prestamoDevuelto4 = new Prestamo(sucursal4.buscarLibroPorTitulo("El aleph"), usuario9, 
 				LocalDate.now().minusDays(35), LocalDate.now().minusDays(21));
 		prestamoDevuelto4.setFechaDevolucion(LocalDate.now().minusDays(23)); // Devolvió a tiempo
 		prestamos.add(prestamoDevuelto4);
 
 		// Andrés devolvió libros
-		Prestamo prestamoDevuelto5 = new Prestamo(usuario10, sucursal5.buscarLibroPorTitulo("El código Da Vinci"), 
+		Prestamo prestamoDevuelto5 = new Prestamo(sucursal5.buscarLibroPorTitulo("El código Da Vinci"), usuario10,  
 				LocalDate.now().minusDays(50), LocalDate.now().minusDays(36));
 		prestamoDevuelto5.setFechaDevolucion(LocalDate.now().minusDays(40)); // Devolvió a tiempo
 		prestamos.add(prestamoDevuelto5);
 
-		Prestamo prestamoDevuelto6 = new Prestamo(usuario10, sucursal5.buscarLibroPorTitulo("Un mundo feliz"), 
+		Prestamo prestamoDevuelto6 = new Prestamo(sucursal5.buscarLibroPorTitulo("Un mundo feliz"), usuario10, 
 				LocalDate.now().minusDays(25), LocalDate.now().minusDays(11));
 		prestamoDevuelto6.setFechaDevolucion(LocalDate.now().minusDays(15)); // Devolvió a tiempo
 		prestamos.add(prestamoDevuelto6);
 
 		// Sofía devolvió libros
-		Prestamo prestamoDevuelto7 = new Prestamo(usuario11, sucursal5.buscarLibroPorTitulo("Rayuela"), 
+		Prestamo prestamoDevuelto7 = new Prestamo(sucursal5.buscarLibroPorTitulo("Rayuela"), usuario11, 
 				LocalDate.now().minusDays(40), LocalDate.now().minusDays(26));
 		prestamoDevuelto7.setFechaDevolucion(LocalDate.now().minusDays(30)); // Devolvió a tiempo
 		prestamos.add(prestamoDevuelto7);
