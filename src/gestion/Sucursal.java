@@ -1,20 +1,46 @@
 /**
- * La clase Sucursal representa una sede de la biblioteca con su propio
- * inventario de libros y una lista de usuarios afiliados.
- *
+ *@author Yerko Osorio
+ * @version 1.5
  */
 package gestion;
 
 import java.util.ArrayList;
 import java.util.Objects;
-
+/**
+ * La clase Sucursal representa una sede física de la biblioteca.
+ * Cada sucursal administra su propio inventario de libros (colección)
+ * y mantiene un registro de los usuarios afiliados a esa sede.
+ * La identidad de la sucursal se define por su código único.
+ *
+ */
 public class Sucursal {
 
+	/**
+	 * El nombre descriptivo y público de la sucursal (ej. "Sucursal Central").
+	 */
 	private String nombre;
+
+	/**
+	 * La dirección física completa de la ubicación de la sucursal.
+	 */
 	private String direccion;
+
+	/**
+	 * El código único alfanumérico que identifica a la sucursal.
+	 * Utilizado para los métodos {@code equals} y {@code hashCode}.
+	 */
 	private String codigo;
+
+	/**
+	 * Una lista de objetos {@code Libro} que componen el inventario de la sucursal.
+	 */
 	private ArrayList<Libro> coleccion;
+
+	/**
+	 * Una lista de objetos {@code Usuario} que están registrados y afiliados a esta sucursal.
+	 */
 	private ArrayList<Usuario> usuariosAfiliados;
+
 
 	/**
 	 * Constructor principal de la clase Sucursal.
@@ -45,8 +71,9 @@ public class Sucursal {
 	}
 
 	/**
-	 * Constructor para crear una sucursal con un nombre, dirección, código
-	 * y una colección inicial de libros.
+	 * Constructor para crear una sucursal con una colección inicial de libros.
+	 * Si la {@code coleccionInicial} no es nula, sus elementos se copian a la colección
+	 * interna de la sucursal.
 	 *
 	 * @param nombre El nombre de la sucursal.
 	 * @param direccion La dirección física de la sucursal.
@@ -65,12 +92,10 @@ public class Sucursal {
 		
 	}
 	
-	// El resto de los métodos se mantienen igual, ya que su lógica es funcional
-	// para el propósito de manejar excepciones en el main.
-	// Solo les he agregado la documentación Javadoc.
-
+	
 	/**
-	 * Muestra por consola el inventario de libros de la sucursal.
+	 * Muestra por consola el inventario detallado de libros de la sucursal.
+	 * Si la colección está vacía o es nula, imprime un mensaje indicándolo.
 	 */
 	public void mostrarInventarioLibros() {
 		if (coleccion == null || coleccion.isEmpty()) {
@@ -85,10 +110,11 @@ public class Sucursal {
 	}
 
 	/**
-	 * Verifica si la sucursal tiene un libro específico en su colección.
+	 * Verifica si la sucursal tiene un libro específico en su colección,
+	 * utilizando el método {@code equals} de la clase {@code Libro} (basado en ISBN).
 	 *
 	 * @param libro El libro a buscar.
-	 * @return true si el libro está en la colección, false de lo contrario.
+	 * @return {@code true} si el libro está en la colección, {@code false} de lo contrario.
 	 */
 	public boolean tieneLibroEnColeccion(Libro libro) {
 		if (coleccion == null || coleccion.isEmpty()) {
@@ -98,10 +124,11 @@ public class Sucursal {
 	}
 
 	/**
-	 * Verifica si un libro específico está disponible para préstamo en esta sucursal.
+	 * Verifica si un ejemplar específico de libro (basado en ISBN) está en la colección
+	 * de esta sucursal y, además, si su estado es disponible para préstamo.
 	 *
 	 * @param libroBuscado El libro a verificar.
-	 * @return true si el libro está disponible, false de lo contrario.
+	 * @return {@code true} si el libro está disponible, {@code false} de lo contrario.
 	 */
 	public boolean estaLibroDisponibleEnSucursal(Libro libroBuscado) {
 		if (coleccion == null || coleccion.isEmpty()) {
@@ -116,7 +143,7 @@ public class Sucursal {
 	}
 
 	/**
-	 * Obtiene el nombre de la sucursal.
+	 * Obtiene el nombre descriptivo de la sucursal.
 	 *
 	 * @return El nombre de la sucursal.
 	 */
@@ -153,6 +180,7 @@ public class Sucursal {
 
 	/**
 	 * Establece el código único de la sucursal.
+	 * **Nota**: Cambiar el código afectará la identidad de la sucursal en el método {@code equals} y colecciones basadas en {@code hashCode}.
 	 *
 	 * @param codigo El nuevo código.
 	 */
@@ -161,7 +189,7 @@ public class Sucursal {
 	}
 
 	/**
-	 * Obtiene la colección de libros de la sucursal.
+	 * Obtiene la colección completa de libros de la sucursal.
 	 *
 	 * @return La lista de libros en la colección.
 	 */
@@ -170,10 +198,10 @@ public class Sucursal {
 	}
 
 	/**
-	 * Agrega un libro a la colección de la sucursal.
+	 * Agrega un libro a la colección de la sucursal y lo asigna a esta sucursal.
 	 *
 	 * @param libro El libro a agregar.
-	 * @throws IllegalArgumentException si el libro es nulo o ya existe.
+	 * @throws IllegalArgumentException si el libro es {@code null} o si un libro con el mismo ISBN ya existe en la colección.
 	 */
 	public void agregarLibro(Libro libro) {
 		if (libro == null) {
@@ -187,10 +215,10 @@ public class Sucursal {
 	}
 
 	/**
-	 * Elimina un libro de la colección de la sucursal.
+	 * Elimina un libro de la colección de la sucursal y desasigna la sucursal del libro.
 	 *
 	 * @param libro El libro a eliminar.
-	 * @throws IllegalArgumentException si el libro es nulo, no existe o está prestado.
+	 * @throws IllegalArgumentException si el libro es {@code null}, no existe en la colección o si no está disponible (está prestado).
 	 */
 	public void eliminarLibro(Libro libro) {
 		if (libro == null) {
@@ -199,7 +227,8 @@ public class Sucursal {
 		if (!coleccion.contains(libro)) {
 			throw new IllegalArgumentException("No se puede eliminar. El libro seleccionado no existe en esta sucursal.");
 		}
-		if (!libro.isDisponible()) {
+		Libro libroExistente = coleccion.get(coleccion.indexOf(libro));
+		if (!libroExistente.isDisponible()) {
 			throw new IllegalArgumentException("No se puede eliminar. El libro seleccionado se encuentra prestado.");
 		}
 		this.coleccion.remove(libro);
@@ -210,8 +239,7 @@ public class Sucursal {
 	 * Afilia un usuario a esta sucursal.
 	 *
 	 * @param usuario El usuario a afiliar.
-	 * @throws IllegalArgumentException si el usuario es nulo, ya está afiliado a esta
-	 * sucursal o a otra.
+	 * @throws IllegalArgumentException si el usuario es {@code null}, ya está afiliado a esta sucursal, o ya está afiliado a otra sucursal.
 	 */
 	public void afiliarUsuario(Usuario usuario) {
 		if (usuario == null) {
@@ -231,11 +259,12 @@ public class Sucursal {
 	}
 
 	/**
-	 * Busca un libro en la colección por su título (ignorando mayúsculas y minúsculas).
+	 * Busca y retorna el primer libro en la colección que coincida con el título dado.
+	 * La búsqueda es insensible a mayúsculas y minúsculas.
 	 *
 	 * @param tituloBuscado El título del libro a buscar.
-	 * @return El libro encontrado.
-	 * @throws IllegalArgumentException si la colección está vacía o el libro no se encuentra.
+	 * @return El objeto {@code Libro} encontrado.
+	 * @throws IllegalArgumentException si la colección está vacía o el libro con ese título no se encuentra.
 	 */
 	public Libro buscarLibroPorTitulo(String tituloBuscado) {
 		if (coleccion == null || coleccion.isEmpty()) {
@@ -250,11 +279,12 @@ public class Sucursal {
 	}
 
 	/**
-	 * Busca un libro en la colección por su autor (ignorando mayúsculas y minúsculas).
+	 * Busca y retorna el primer libro en la colección cuyo autor coincida con el nombre dado.
+	 * La búsqueda es insensible a mayúsculas y minúsculas.
 	 *
 	 * @param autorBuscado El nombre del autor a buscar.
-	 * @return El libro encontrado.
-	 * @throws IllegalArgumentException si la colección está vacía o el libro no se encuentra.
+	 * @return El objeto {@code Libro} encontrado.
+	 * @throws IllegalArgumentException si la colección está vacía o el libro con ese autor no se encuentra.
 	 */
 	public Libro buscarLibroPorAutor(String autorBuscado) {
 		if (coleccion == null || coleccion.isEmpty()) {
@@ -269,11 +299,12 @@ public class Sucursal {
 	}
 
 	/**
-	 * Busca un libro en la colección por su ISBN (ignorando mayúsculas y minúsculas).
+	 * Busca y retorna el libro en la colección que coincida con el ISBN dado.
+	 * La búsqueda es insensible a mayúsculas y minúsculas.
 	 *
 	 * @param isbnBuscado El ISBN del libro a buscar.
-	 * @return El libro encontrado.
-	 * @throws IllegalArgumentException si la colección está vacía o el libro no se encuentra.
+	 * @return El objeto {@code Libro} encontrado.
+	 * @throws IllegalArgumentException si la colección está vacía o el libro con ese ISBN no se encuentra.
 	 */
 	public Libro buscarLibroPorIsbn(String isbnBuscado) {
 		if (coleccion == null || coleccion.isEmpty()) {
@@ -315,10 +346,11 @@ public class Sucursal {
 	}
 
 	/**
-	 * Compara si dos objetos Sucursal son iguales basándose en su código.
+	 * Compara si dos objetos {@code Sucursal} son iguales basándose únicamente en su **código**.
+	 * Este método es fundamental para el correcto funcionamiento en colecciones (ej. {@code HashMap}).
 	 *
 	 * @param o El objeto a comparar.
-	 * @return true si los códigos son iguales, false de lo contrario.
+	 * @return {@code true} si los códigos son iguales, {@code false} de lo contrario.
 	 */
 	@Override
 	public boolean equals(Object o) {
@@ -341,9 +373,10 @@ public class Sucursal {
 	}
 
 	/**
-	 * Retorna una representación en cadena de la sucursal.
+	 * Retorna una representación en cadena concisa de la sucursal,
+	 * incluyendo el número de libros y usuarios afiliados.
 	 *
-	 * @return Un String que describe a la sucursal.
+	 * @return Un {@code String} que describe a la sucursal.
 	 */
 	@Override
 	public String toString() {

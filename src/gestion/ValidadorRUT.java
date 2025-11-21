@@ -1,16 +1,24 @@
+/**
+ * @author Yerko Osorio
+ * @version 1.5
+ */
 package gestion;
 
 /**
- * Clase utilitaria para validar RUTs chilenos.
- * Centraliza toda la lógica de validación de formato y dígito verificador.
+ * Clase utilitaria para validar RUTs (Rol Único Tributario) chilenos.
+ * Provee métodos estáticos para verificar la validez del formato y del dígito
+ * verificador, así como para normalizar y formatear la presentación del RUT.
+ * Esta clase no necesita ser instanciada.
+ *
  */
 public class ValidadorRUT {
     
-    /**
-     * Valida si un RUT tiene el formato correcto y dígito verificador válido.
-     * 
-     * @param rut El RUT a validar (formato: 12345678-9 o 12345678-K)
-     * @return true si el RUT es válido, false en caso contrario
+	/**
+     * Valida si un RUT (Rol Único Tributario) tiene el formato correcto (7 u 8 dígitos
+     * más guión y dígito verificador) y si su dígito verificador es válido según el
+     * algoritmo chileno (Módulo 11).
+     * @param rut El RUT a validar (ejemplo de formato: "12345678-9" o "12345678-K").
+     * @return {@code true} si el RUT es válido, {@code false} en caso contrario.
      */
     public static boolean esRutValido(String rut) {
         if (rut == null || rut.trim().isEmpty()) {
@@ -19,7 +27,7 @@ public class ValidadorRUT {
         
         rut = rut.trim().toUpperCase();
         
-        // Verificar formato básico
+        // Verificar formato básico (7 u 8 dígitos seguidos de guión y un dígito o 'K')
         if (!rut.matches("^\\d{7,8}-[\\dK]$")) {
             return false;
         }
@@ -34,10 +42,10 @@ public class ValidadorRUT {
     }
     
     /**
-     * Normaliza un RUT quitando puntos y espacios, convirtiendo a mayúsculas.
-     * 
-     * @param rut El RUT a normalizar
-     * @return El RUT normalizado
+     * Normaliza un RUT eliminando puntos y espacios en blanco, y convirtiéndolo a mayúsculas.
+     * Este proceso es crucial para estandarizar el RUT antes de su validación o uso.
+     * @param rut El RUT a normalizar (puede incluir puntos, guiones y espacios).
+     * @return El RUT normalizado (ej. "12345678-K"), o {@code null} si el RUT de entrada era {@code null}.
      */
     public static String normalizarRut(String rut) {
         if (rut == null) {
@@ -50,10 +58,10 @@ public class ValidadorRUT {
     }
     
     /**
-     * Calcula el dígito verificador de un RUT según el algoritmo chileno.
-     * 
-     * @param numero La parte numérica del RUT (sin guión ni dígito verificador)
-     * @return El dígito verificador calculado
+     * Calcula el dígito verificador (DV) correspondiente a la parte numérica de un RUT,
+     * utilizando el algoritmo chileno (Módulo 11).
+     * @param numero La parte numérica del RUT (solo dígitos, sin guión ni DV).
+     * @return El dígito verificador calculado como una cadena ("0" a "9" o "K").
      */
     private static String calcularDigitoVerificador(String numero) {
         int suma = 0;
@@ -81,10 +89,10 @@ public class ValidadorRUT {
     }
     
     /**
-     * Formatea un RUT agregando puntos y guión si no los tiene.
-     * 
-     * @param rut El RUT a formatear
-     * @return El RUT formateado (ej: 12.345.678-9)
+     * Formatea un RUT válido agregando puntos como separadores de miles y el guión
+     * antes del dígito verificador, según el formato estándar chileno.
+     * @param rut El RUT a formatear (debe ser un RUT con formato simple o normalizado).
+     * @return El RUT formateado (ej: "12.345.678-9"). Si el RUT de entrada no es válido, se devuelve sin cambios.
      */
     public static String formatearRut(String rut) {
         if (!esRutValido(rut)) {

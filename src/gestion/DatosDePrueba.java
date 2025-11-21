@@ -1,20 +1,55 @@
-
+/**
+ * @author Yerko Osorio
+ * @version 1.5
+ */
 package gestion;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-
+/**
+ * Clase utilitaria encargada de inicializar y cargar un conjunto de datos de
+ * prueba (mock data) en las colecciones principales del sistema de biblioteca.
+ *
+ * <p>Esto incluye la creación de sucursales, libros, usuarios y un historial
+ * de préstamos (activos y devueltos) para facilitar la demostración y las pruebas.</p>
+ *
+ */
 public class DatosDePrueba {
 
+	/**
+     * Referencia a la lista central de sucursales del sistema.
+     */
 	private ArrayList<Sucursal> sucursales = new ArrayList<Sucursal>();
+    /**
+     * Referencia a la lista central de préstamos del sistema.
+     */
 	private ArrayList<Prestamo> prestamos = new ArrayList<Prestamo>();
+    /**
+     * Referencia al mapa de usuarios del sistema, indexados por RUT.
+     */
 	private HashMap<String, Usuario> usuariosPorRUT = new HashMap<>();
+    /**
+     * Referencia al mapa de libros del sistema, indexados por ISBN.
+     */
 	private HashMap<String, Libro> librosPorISBN = new HashMap<>();
+    /**
+     * Referencia al mapa de sucursales del sistema, indexados por código.
+     */
 	private HashMap<String, Sucursal> sucursalesPorCodigo = new HashMap<>();
-
-    public DatosDePrueba(
+    
+	/**
+     * Constructor de la clase DatosDePrueba.
+     * Recibe las colecciones de datos principales para poblar el sistema.
+     *
+     * @param sucursales La lista principal de sucursales.
+     * @param prestamos La lista principal de préstamos.
+     * @param usuariosPorRUT El mapa principal de usuarios.
+     * @param librosPorISBN El mapa principal de libros.
+     * @param sucursalesPorCodigo El mapa principal de sucursales por código.
+     */
+	public DatosDePrueba(
     		ArrayList<Sucursal> sucursales, 
     		ArrayList<Prestamo> prestamos, 
     		HashMap<String, Usuario> usuariosPorRUT, 
@@ -27,8 +62,19 @@ public class DatosDePrueba {
         this.sucursalesPorCodigo = sucursalesPorCodigo;
     }
 
-    // Método para llenar datos de prueba usando la arquitectura de gestores
-    public void llenarDatosPrueba() {
+
+	/**
+     * Método principal para poblar las colecciones del sistema con datos de prueba.
+     * Este método sigue una secuencia lógica:
+     * <ol>
+     * <li>Creación de sucursales y adición a sus colecciones.</li>
+     * <li>Creación de libros y asignación a las sucursales y al mapa por ISBN.</li>
+     * <li>Creación de usuarios y afiliación a sucursales.</li>
+     * <li>Creación de préstamos, actualizando el estado de los libros (disponible/prestado)
+     * y el contador de préstamos activos de los usuarios.</li>
+     * </ol>
+     */
+	public void llenarDatosPrueba() {
         // 1. Crear instancias de Sucursal
         Sucursal sucursal1 = new Sucursal("Biblioteca Central", "Av. Independencia 3560", "0001", null);
         Sucursal sucursal2 = new Sucursal("Biblioteca Sur", "Gran Avenida 3560", "0002", null);
@@ -180,33 +226,39 @@ public class DatosDePrueba {
 				LocalDate.now().minusDays(5), LocalDate.now().plusDays(9));
 		sucursal1.buscarLibroPorTitulo("Crónica de una muerte anunciada").setDisponible(false);
 		prestamos.add(prestamo1);
+		usuario1.setPrestamosActivos(usuario1.getPrestamosActivos()+1);
 
 		Prestamo prestamo2 = new Prestamo(sucursal1.buscarLibroPorTitulo("El psicoanalista"), usuario1,
 				LocalDate.now().minusDays(10), LocalDate.now().plusDays(4));
 		sucursal1.buscarLibroPorTitulo("El psicoanalista").setDisponible(false);
 		prestamos.add(prestamo2);
+		usuario1.setPrestamosActivos(usuario1.getPrestamosActivos()+1);
 
 		Prestamo prestamo3 = new Prestamo(sucursal1.buscarLibroPorTitulo("Fahrenheit 451"), usuario1,  
 				LocalDate.now().minusDays(3), LocalDate.now().plusDays(11));
 		sucursal1.buscarLibroPorTitulo("Fahrenheit 451").setDisponible(false);
 		prestamos.add(prestamo3);
+		usuario1.setPrestamosActivos(usuario1.getPrestamosActivos()+1);
 
 		// Carlos tiene 2 préstamos activos
 		Prestamo prestamo4 = new Prestamo(sucursal1.buscarLibroPorTitulo("Sapiens: De animales a dioses"), usuario2, 
 				LocalDate.now().minusDays(7), LocalDate.now().plusDays(7));
 		sucursal1.buscarLibroPorTitulo("Sapiens: De animales a dioses").setDisponible(false);
 		prestamos.add(prestamo4);
+		usuario2.setPrestamosActivos(usuario2.getPrestamosActivos()+1);
 
 		Prestamo prestamo5 = new Prestamo(sucursal1.buscarLibroPorTitulo("El nombre del viento"), usuario2,  
 				LocalDate.now().minusDays(1), LocalDate.now().plusDays(13));
 		sucursal1.buscarLibroPorTitulo("El nombre del viento").setDisponible(false);
 		prestamos.add(prestamo5);
-
+		usuario2.setPrestamosActivos(usuario2.getPrestamosActivos()+1);
+		
 		// Pedro tiene 1 préstamo activo
 		Prestamo prestamo6 = new Prestamo(sucursal2.buscarLibroPorTitulo("Harry Potter y la piedra filosofal"), usuario4, 
 				LocalDate.now().minusDays(8), LocalDate.now().plusDays(6));
 		sucursal2.buscarLibroPorTitulo("Harry Potter y la piedra filosofal").setDisponible(false);
 		prestamos.add(prestamo6);
+		usuario4.setPrestamosActivos(usuario4.getPrestamosActivos()+1);
 
 		// PRÉSTAMOS VENCIDOS (activos pero con fecha de vencimiento pasada)
 
@@ -215,18 +267,21 @@ public class DatosDePrueba {
 				LocalDate.now().minusDays(20), LocalDate.now().minusDays(6));
 		sucursal2.buscarLibroPorTitulo("La sombra del viento").setDisponible(false);
 		prestamos.add(prestamoVencido1);
+		usuario5.setPrestamosActivos(usuario5.getPrestamosActivos()+1);
 
 		// Diego tiene 1 préstamo VENCIDO
 		Prestamo prestamoVencido2 = new Prestamo(sucursal3.buscarLibroPorTitulo("1984"), usuario6, 
 				LocalDate.now().minusDays(18), LocalDate.now().minusDays(4));
 		sucursal3.buscarLibroPorTitulo("1984").setDisponible(false);
 		prestamos.add(prestamoVencido2);
+		usuario6.setPrestamosActivos(usuario6.getPrestamosActivos()+1);
 
 		// Roberto tiene 1 préstamo VENCIDO
 		Prestamo prestamoVencido3 = new Prestamo(sucursal4.buscarLibroPorTitulo("Drácula"), usuario8, 
 				LocalDate.now().minusDays(25), LocalDate.now().minusDays(11));
 		sucursal4.buscarLibroPorTitulo("Drácula").setDisponible(false);
 		prestamos.add(prestamoVencido3);
+		usuario8.setPrestamosActivos(usuario8.getPrestamosActivos()+1);
 
 		// PRÉSTAMOS DEVUELTOS (con fecha de devolución)
 
@@ -301,6 +356,10 @@ public class DatosDePrueba {
 		System.out.println("=".repeat(60));
 	}
 
+	 /**
+     * Muestra un resumen del estado de las colecciones después de cargar los datos de prueba.
+     * Esta función es útil para verificar que la carga se realizó correctamente.
+     */
 	public void verificarDatosPrueba() {
 		System.out.println("=== VERIFICACIÓN DE DATOS ===");
 		for (Prestamo p : prestamos) {

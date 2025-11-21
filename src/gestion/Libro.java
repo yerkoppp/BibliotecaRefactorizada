@@ -1,30 +1,62 @@
 /**
- * La clase Libro representa un ejemplar en la colección de la biblioteca.
- * Contiene información detallada sobre el libro y su estado de disponibilidad.
- */
+* @author Yerko Osorio
+* @version 1.5
+*/
 package gestion;
 
 import java.util.Objects;
-
+/**
+ * La clase Libro representa un ejemplar en la colección de la biblioteca.
+ * Contiene información detallada sobre el libro (título, autor, ISBN, etc.)
+ * y su estado de disponibilidad para el préstamo.
+ */
 public class Libro {
 
+	/**
+	 * El título completo del libro.
+	 */
 	private String titulo;
+
+	/**
+	 * El nombre del autor o autores principales del libro.
+	 */
 	private String autor;
+
+	/**
+	 * El ISBN (International Standard Book Number), que sirve como identificador único.
+	 */
 	private String isbn;
+
+	/**
+	 * El año de publicación del libro.
+	 */
 	private int anio;
+
+	/**
+	 * La categoría temática a la que pertenece el libro.
+	 */
 	private String genero;
-	private Sucursal sucursal;
+
+	/**
+	 * La sucursal específica de la biblioteca a la que está asignado físicamente el libro.
+	 */
+	private Sucursal sucursal; // Asumo que existe una clase Sucursal
+
+	/**
+	 * Estado que indica si el libro está disponible (`true`) para ser prestado o no (`false`).
+	 */
 	private boolean disponible;
 	
 	/**
 	 * Constructor principal para la clase Libro.
-	 * Inicializa un nuevo libro con todos sus atributos.
+	 * Inicializa un nuevo libro con todos sus atributos esenciales.
+	 * Por defecto, el libro se establece como disponible (`true`).
 	 *
 	 * @param titulo El título del libro.
 	 * @param autor El autor del libro.
-	 * @param isbn El ISBN único del libro.
+	 * @param isbn El ISBN único del libro (identificador principal).
 	 * @param anio El año de publicación del libro.
-	 * @param genero El género del libro.
+	 * @param genero El género o categoría temática del libro.
 	 */
 	public Libro(String titulo, String autor, String isbn, int anio, String genero) {
 		this.titulo = titulo;
@@ -36,8 +68,12 @@ public class Libro {
 	}
 	
 	/**
-	 * Constructor para crear un libro con datos básicos.
-	 * Los valores por defecto para año y género son 0 y "Sin especificar".
+	 * Constructor para crear un libro con datos básicos (título, autor, ISBN).
+	 * Los valores por defecto utilizados son:
+	 * <ul>
+	 * <li>Año: 0</li>
+	 * <li>Género: "Sin especificar"</li>
+	 * </ul>
 	 *
 	 * @param titulo El título del libro.
 	 * @param autor El autor del libro.
@@ -48,12 +84,13 @@ public class Libro {
     }
     
     /**
-     * Constructor para crear un libro sin especificar el año.
+     * Constructor para crear un libro sin especificar el año de publicación.
+     * El valor por defecto para el año es **0**.
      *
      * @param titulo El título del libro.
      * @param autor El autor del libro.
      * @param isbn El ISBN único del libro.
-     * @param genero El género del libro.
+     * @param genero El género o categoría temática del libro.
      */
     public Libro(String titulo, String autor, String isbn, String genero) {
         this(titulo, autor, isbn, 0, genero); // Llama al constructor principal
@@ -94,7 +131,7 @@ public class Libro {
 	}
 
 	/**
-	 * Obtiene el ISBN del libro.
+	 * Obtiene el ISBN del libro (identificador único).
 	 * @return El ISBN del libro.
 	 */
 	public String getIsbn() {
@@ -102,7 +139,8 @@ public class Libro {
 	}
 
 	/**
-	 * Establece el ISBN del libro.
+	 * Establece el ISBN del libro (identificador único).
+	 * **Nota**: Cambiar el ISBN puede afectar el método `equals` y `hashCode`.
 	 * @param isbn El nuevo ISBN.
 	 */
 	public void setIsbn(String isbn) {
@@ -126,7 +164,7 @@ public class Libro {
 	}
 
 	/**
-	 * Obtiene el género del libro.
+	 * Obtiene el género o categoría temática del libro.
 	 * @return El género del libro.
 	 */
 	public String getGenero() {
@@ -134,7 +172,7 @@ public class Libro {
 	}
 
 	/**
-	 * Establece el género del libro.
+	 * Establece el género o categoría temática del libro.
 	 * @param genero El nuevo género.
 	 */
 	public void setGenero(String genero) {
@@ -142,8 +180,8 @@ public class Libro {
 	}
 
 	/**
-	 * Obtiene la sucursal a la que pertenece el libro.
-	 * @return La sucursal o null si no está asignado.
+	 * Obtiene la sucursal a la que pertenece el libro (su ubicación física).
+	 * @return La sucursal o `null` si aún no está asignado a ninguna.
 	 */
 	public Sucursal getSucursal() {
 		return sucursal;
