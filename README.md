@@ -89,6 +89,7 @@ gestion/
 ├── Sucursal.java           # Modelo de datos
 ├── Usuario.java            # Modelo de datos
 └── ValidadorRUT.java       # Utilidad de validación (Módulo 11)
+```
 
 ## 💻 Instalación y Ejecución
 
